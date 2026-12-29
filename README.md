@@ -2,7 +2,7 @@
 
 **Live app:** https://finsight-ai-blond.vercel.app
 
-FinSight AI is a personal finance analyzer I built for my final year B.Tech project. You upload a bank statement, either a CSV or a PDF, and it reads through the transactions, cleans them up, removes anything sensitive like account numbers, sorts them into categories, and shows you what your money is actually doing. Spending summaries, category breakdowns, monthly trends, recurring payments and a few other views, all on one dashboard.
+FinSight AI is a personal finance analyzer I built as an individual project. You upload a bank statement, either a CSV or a PDF, and it reads through the transactions, cleans them up, removes anything sensitive like account numbers, sorts them into categories, and shows you what your money is actually doing. Spending summaries, category breakdowns, monthly trends, recurring payments and a few other views, all on one dashboard.
 
 I wrote it so I can explain every decision in it, not just get it running.
 
@@ -10,7 +10,7 @@ Author: Mohd Saqlain Hussain, B.Tech CSE, Invertis University
 
 ## What it does
 
-You sign up and log in with an email and password. Passwords are hashed, and the login is rate limited so it can't be brute forced.
+You sign up and log in with an email and password. Passwords are hashed, and the login is rate limited to slow down brute force attempts.
 
 Once you're in, you upload a statement. Before anything is saved you get a preview of the parsed transactions so you can check the parsing looks right. Account numbers, CIF, IFSC and PAN are stripped out of the descriptions before they ever reach the database.
 
@@ -18,7 +18,7 @@ The dashboard then gives you net savings, income against expenses, savings rate,
 
 ## Tech stack
 
-The backend is FastAPI with SQLAlchemy over SQLite, written so a move to Postgres later wouldn't mean rewriting queries. Auth is JWT with bcrypt hashing. pandas handles the CSV work, and pdfplumber and pikepdf handle PDF extraction and decryption.
+The backend is FastAPI with SQLAlchemy. It uses SQLite locally and PostgreSQL in production, switched by one `DATABASE_URL` setting. Auth is JWT with bcrypt hashing. pandas handles the CSV work, and pdfplumber and pikepdf handle PDF extraction and decryption.
 
 The frontend is React with Vite and react-router-dom. Styling is plain CSS with custom properties and CSS Modules rather than a UI framework, because I wanted full control over the look. Fonts are the IBM Plex family.
 
@@ -39,7 +39,14 @@ venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Create a .env file in backend with a SECRET_KEY and your token settings, then run:
+Create a .env file in backend:
+
+```
+SECRET_KEY=a-long-random-string
+ACCESS_TOKEN_EXPIRE_MINUTES=1440
+```
+
+Set `DATABASE_URL` as well if you want PostgreSQL. Without it the app creates a local SQLite file. Then run:
 
 ```
 fastapi dev app/main.py
@@ -66,6 +73,10 @@ A CSV needs columns it can recognise, so a date, a description, and either an am
 ## Security
 
 The short version is that passwords are hashed, each user only sees their own data, sensitive identifiers are redacted before storage, PDF passwords are only ever held in memory, and logins are rate limited. The full picture, including what I would still harden for production, is in SECURITY.md.
+
+## Where the "AI" stands
+
+Nothing in the current version uses a trained model. Categories come from keyword rules, and unusual transactions come from z-score and IQR statistics. A language model for reading messy PDF layouts is on the roadmap.
 
 ## Roadmap
 

@@ -1,16 +1,17 @@
-# React + Vite
+# FinSight AI frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The React app for [FinSight AI](../README.md), built with Vite.
 
-Currently, two official plugins are available:
+```bash
+npm install
+npm run dev
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+It opens on http://localhost:5173 and calls the backend at http://localhost:8000. For a deployed build, set `VITE_API_URL` to the backend's address.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+| Folder | What is in it |
+|---|---|
+| `src/pages` | Login, Register, Upload and Dashboard |
+| `src/components` | shared form and layout components, and the protected route |
+| `src/context` | sign-in state |
+| `src/lib` | API calls, token storage and number formatting |

@@ -1,17 +1,17 @@
 # FinSight AI, Project State
 
-FinSight AI is an AI assisted personal finance analyzer, built as my final year B.Tech Computer Science project. You give it a bank statement, a CSV or a PDF including password protected ones, and it pulls out the transactions, cleans them, strips out sensitive details, categorizes them, and analyzes them. The results show up on a dashboard.
+FinSight AI is a personal finance analyzer I built as an individual project. The analysis is rule based and statistical, with no trained model in it yet. You give it a bank statement, a CSV or a PDF including password protected ones, and it pulls out the transactions, cleans them, strips out sensitive details, categorizes them, and analyzes them. The results show up on a dashboard.
 
 I've tried to build it so every decision has a reason I can actually explain, rather than something that just happens to work.
 
 Repository: github.com/MohammadSaqlain124/finsight-ai
 Author: Mohd Saqlain Hussain, B.Tech CSE, Invertis University
 
-Status: the backend analysis engine is finished, and so is the frontend. Authentication, statement upload for both CSV and PDF, and the full analytics dashboard are all built, styled, and working end to end.
+Status: the backend analysis engine is finished, and so is the frontend. Authentication, statement upload for both CSV and PDF, and the full analytics dashboard are all built, styled, and working end to end. The app is live at https://finsight-ai-blond.vercel.app.
 
 ## Tech stack
 
-The backend runs on FastAPI. Data lives in SQLite through the SQLAlchemy ORM, and the schema is written so a move to PostgreSQL later wouldn't mean rewriting queries. Validation and config use Pydantic and pydantic-settings. Auth is JWT with PyJWT and bcrypt. pandas does the CSV parsing and cleaning, and PDF work is handled by pdfplumber for extraction and pikepdf for decrypting locked files.
+The backend runs on FastAPI. Data goes through the SQLAlchemy ORM, with SQLite for local development and PostgreSQL in production. The `DATABASE_URL` setting decides which one is used. Validation and config use Pydantic and pydantic-settings. Auth is JWT with PyJWT and bcrypt. pandas does the CSV parsing and cleaning, and PDF work is handled by pdfplumber for extraction and pikepdf for decrypting locked files.
 
 The frontend is React built with Vite, using react-router-dom for routing. Styling is plain CSS with design tokens and CSS Modules instead of a UI framework, which was a deliberate choice to keep control over the visual identity. Type is the IBM Plex family, serif for headings, sans for the interface, and mono for the numbers.
 
@@ -19,7 +19,7 @@ On auth, the app uses JWT bearer tokens. Login goes through the OAuth2 password 
 
 ## How it fits together
 
-The React app talks to the FastAPI backend over HTTP, and FastAPI stores everything in SQLite. Once you log in, the browser holds a signed JWT and sends it as a bearer token with each request. The backend checks the token and scopes every query to that user, so nobody can read anyone else's data. CORS is set to allow only the frontend origin during development.
+The React app talks to the FastAPI backend over HTTP, and FastAPI stores everything in the database. Once you log in, the browser holds a signed JWT and sends it as a bearer token with each request. The backend checks the token and scopes every query to that user, so nobody can read anyone else's data. CORS allows only the origins listed in `ALLOWED_ORIGINS`.
 
 ## What's built
 
@@ -134,7 +134,7 @@ pip install -r requirements.txt
 fastapi dev app/main.py
 ```
 
-Add a .env with a SECRET_KEY and token settings first. It serves on http://localhost:8000.
+Add a .env with a SECRET_KEY first. It serves on http://localhost:8000.
 
 Frontend:
 

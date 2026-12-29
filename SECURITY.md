@@ -12,7 +12,7 @@ Every query for statements, transactions, subscriptions and analytics is filtere
 
 Uploaded files are saved under random UUID filenames rather than whatever the user's file was called, which avoids path traversal and filename collisions. Uploads are checked against an allowed list of extensions and a size limit.
 
-CORS only allows the frontend's own origin during development, not a wildcard, so a random site can't call the API from someone's browser.
+CORS only allows the origins listed in `ALLOWED_ORIGINS`, not a wildcard, so a random site can't call the API from someone's browser.
 
 On privacy, every transaction description is run through a redaction step before it is stored. Account numbers, CIF, IFSC and PAN are replaced with placeholders, and the specific patterns are checked before the general catch-all. Sensitive identifiers don't reach stored data. It is regex based and best effort, which I come back to below.
 
@@ -30,9 +30,9 @@ Development runs over plain HTTP, so nothing is encrypted on the wire locally. P
 
 The rate limiter lives in memory in a single process, so it resets on restart and isn't shared across multiple workers. It is keyed on client IP, which behind a proxy would only see the proxy. A production version would use something like a Redis backed limiter shared across workers, keyed on IP and username, reading the real client IP from a trusted proxy header.
 
-The JWT secret key is loaded from a git-ignored .env file. If it ever got committed, tokens could be forged. In production the secret should come from a secrets manager and be rotated.
+The JWT secret key is loaded from a git-ignored .env file. If it is missing, the code falls back to a development default, so a deployment must always set its own. If it ever got committed, tokens could be forged. In production the secret should come from a secrets manager and be rotated.
 
-SQLite is fine for development but doesn't hold up well under heavy concurrent writes. Because data access goes through the SQLAlchemy ORM, moving to PostgreSQL is mostly a connection string change.
+SQLite is only used for local development, because it doesn't hold up well under heavy concurrent writes. Production uses PostgreSQL through the same SQLAlchemy code. There are no database migrations yet, so a schema change would need care.
 
 Redaction protects the database, but the original uploaded file still sits on disk with full account numbers in it. Production would encrypt those at rest, or delete the raw file once the transactions have been pulled out.
 
